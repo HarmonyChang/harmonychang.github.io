@@ -211,10 +211,11 @@ install_hysteria2() {
     echo "Hysteria2 将复用已有的 Let's Encrypt 证书。"
     read -r -p "请输入证书对应的域名: " DOMAIN
     read -r -p "请输入 Hysteria2 认证密码: " PASS
+    read -r -p "请输入 Hysteria2 混淆密码: " OBFS_PASS
     read -r -p "请输入 Hysteria2 UDP 监听端口（默认 443）: " PORT
 
-    if [ -z "${DOMAIN}" ] || [ -z "${PASS}" ]; then
-        echo -e "${COLOR_ERROR}域名和认证密码不能为空！${COLOR_NONE}"
+    if [ -z "${DOMAIN}" ] || [ -z "${PASS}" ] || [ -z "${OBFS_PASS}" ]; then
+        echo -e "${COLOR_ERROR}域名、认证密码和混淆密码不能为空！${COLOR_NONE}"
         return
     fi
 
@@ -235,6 +236,8 @@ install_hysteria2() {
     # Preserve backslashes and quotes in the YAML password scalar.
     YAML_PASS=${PASS//\\/\\\\}
     YAML_PASS=${YAML_PASS//\"/\\\"}
+    YAML_OBFS_PASS=${OBFS_PASS//\\/\\\\}
+    YAML_OBFS_PASS=${YAML_OBFS_PASS//\"/\\\"}
 
     sudo install -d -m 700 /etc/hysteria2
     sudo tee /etc/hysteria2/config.yaml > /dev/null <<EOF
@@ -245,6 +248,10 @@ tls:
 auth:
   type: password
   password: "${YAML_PASS}"
+obfs:
+  type: salamander
+  salamander:
+    password: "${YAML_OBFS_PASS}"
 EOF
     sudo chmod 600 /etc/hysteria2/config.yaml
 
